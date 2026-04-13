@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SqueezeProof | Statutory Enforcement Terminal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;900&display=swap');
+        body { font-family: 'Inter', sans-serif; background: #000; color: white; }
+        .neon-border { border: 1px solid rgba(16, 185, 129, 0.2); transition: all 0.3s ease; }
+        .neon-border:hover { border: 1px solid rgba(16, 185, 129, 1); box-shadow: 0 0 15px rgba(16, 185, 129, 0.1); }
+        input::-webkit-calendar-picker-indicator { filter: invert(1); }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-12 px-4">
+
+    <div id="auth-screen" class="max-w-md w-full bg-[#0a0a0a] neon-border rounded-[3rem] p-10 shadow-2xl">
+        <div class="mb-10 text-center">
+            <h1 class="text-4xl font-black italic uppercase tracking-tighter text-white">SqueezeProof</h1>
+            <p id="ledger-horizon" class="text-[8px] text-emerald-500 font-bold uppercase tracking-[0.5em] mt-3 italic">HORIZON: 9999</p>
+        </div>
+        <div class="space-y-4">
+            <input type="email" id="email" placeholder="System ID (Email)" class="w-full bg-white/5 rounded-2xl p-5 outline-none border border-white/5 focus:border-emerald-500/50 transition-all text-sm text-white">
+            <input type="password" id="password" placeholder="Access Key" class="w-full bg-white/5 rounded-2xl p-5 outline-none border border-white/5 focus:border-emerald-500/50 transition-all text-sm text-white">
+            <button onclick="handleAuth()" class="w-full bg-emerald-500 text-black font-black py-5 rounded-2xl text-[10px] uppercase tracking-widest hover:scale-[1.02] active:scale-95 transition-all">Initialize Session</button>
+        </div>
+    </div>
+
+    <div id="main-app" class="max-w-md w-full hidden space-y-6">
+        <div class="bg-[#0a0a0a] neon-border p-8 rounded-[3rem] text-center">
+            <p id="dynamic-year-title" class="text-[8px] font-black uppercase text-white/20 tracking-[0.4em] mb-2 text-white">PERPETUAL LEDGER</p>
+            <h3 id="ltv-total" class="text-5xl font-black text-emerald-500 tracking-tighter">£0.00</h3>
+        </div>
+
+        <div class="bg-white rounded-[3rem] p-10 text-black shadow-2xl">
+            <h2 class="text-2xl font-black italic uppercase tracking-tighter mb-8">New Enforcement</h2>
+            <div class="space-y-4">
+                <input type="text" id="debtor" placeholder="Debtor Entity Name" class="w-full bg-slate-100 rounded-2xl p-4 outline-none font-bold text-sm">
+                <input type="number" id="amt" placeholder="Invoice Amount (£)" class="w-full bg-slate-100 rounded-2xl p-4 outline-none font-bold text-sm">
+                <input type="date" id="due" class="w-full bg-slate-100 rounded-2xl p-4 outline-none font-bold text-[10px] uppercase">
+                <button onclick="calculate()" class="w-full bg-black text-white font-black py-5 rounded-2xl text-[10px] uppercase tracking-widest hover:bg-emerald-600 transition-all">Execute Legal Math</button>
+            </div>
+
+            <div id="result-card" class="mt-8 bg-slate-900 rounded-[2.5rem] p-8 text-center text-white">
+                <p class="text-[8px] font-bold text-emerald-400 uppercase tracking-widest mb-1">Total Recoverable Interest</p>
+                <h2 id="total-display" class="text-4xl font-black">£0.00</h2>
+                <p id="reg-label" class="text-[7px] font-black text-white/20 mt-3 uppercase italic">AWAITING ARCHIVE DATA</p>
+            </div>
+
+            <div id="payment-zone" class="mt-8 hidden border-t border-slate-100 pt-8">
+                <a id="pay-btn" href="https://www.paypal.me/AnesuEmmanuel44/49" target="_blank" onclick="showVerification()" class="block w-full bg-[#0070ba] text-white font-black py-5 rounded-2xl text-center text-[10px] uppercase tracking-widest hover:bg-[#005ea6] transition-all">
+                    Unlock Enforcement Pack (£49)
+                </a>
+                
+                <div id="verify-area" class="hidden mt-6 text-center animate-pulse">
+                    <button onclick="generateLBA()" class="text-[10px] font-black text-emerald-600 uppercase underline decoration-2 underline-offset-8 hover:text-emerald-500 transition-all">
+                        📥 Download Enforcement Pack
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-[#0a0a0a] neon-border rounded-[2.5rem] p-8">
+            <p class="text-[8px] font-black uppercase tracking-widest text-white/20 text-center mb-6">Archive History</p>
+            <div id="history-list" class="space-y-4"></div>
+            <button onclick="handleLogout()" class="mt-8 w-full text-[7px] font-black uppercase text-white/10 tracking-[0.4em] hover:text-white transition-all">Terminate Session</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
